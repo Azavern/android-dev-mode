@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DevMode Toggle</string>
+    <string name="developer_mode">Developer Mode</string>
+    <string name="mode_on">ON</string>
+    <string name="mode_off">OFF</string>
+    <string name="mode_unknown">Tidak terbaca</string>
+    <string name="open_settings">Buka Developer Options</string>
+    <string name="grant_title">Izin ADB diperlukan</string>
+    <string name="grant_instructions">Jalankan perintah ini sekali dari komputer yang sudah terhubung melalui ADB.</string>
+    <string name="grant_command" translatable="false">adb shell pm grant com.devmode.toggle android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="write_rejected">Perangkat menolak perubahan Developer Mode.</string>
+    <string name="write_unverified">Perubahan belum terkonfirmasi. Android mungkin membatasi pembacaan setelan ini.</string>
+    <string name="read_unavailable">Status Developer Mode tidak dapat dibaca di perangkat ini.</string>
+    <string name="settings_unavailable">Halaman Developer Options tidak dapat dibuka di perangkat ini.</string>
+</resources>
