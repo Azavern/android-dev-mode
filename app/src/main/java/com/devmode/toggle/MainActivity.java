@@ -6,7 +6,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.ContentObserver;
-import android.graphics.Color;
 import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
@@ -135,7 +134,7 @@ public final class MainActivity extends Activity {
         int stateStart = title.length() + 1;
         label.setSpan(new RelativeSizeSpan(1.25f), stateStart, label.length(),
                 Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        label.setSpan(new ForegroundColorSpan(enabled ? 0xFF9BEADB : Color.WHITE),
+        label.setSpan(new ForegroundColorSpan(enabled ? 0xFF004A78 : 0xFF365870),
                 stateStart, label.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         modeToggle.setText(label);
         modeToggle.setActivated(enabled);

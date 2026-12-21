@@ -23,7 +23,7 @@
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="-0.035"
             android:text="@string/app_name"
-            android:textColor="#F3F6FF"
+            android:textColor="#062C49"
             android:textSize="36sp" />
 
         <LinearLayout
@@ -48,7 +48,7 @@
                 android:paddingBottom="14dp"
                 android:stateListAnimator="@null"
                 android:textAllCaps="false"
-                android:textColor="#F0F7FF"
+                android:textColor="#082F49"
                 android:textSize="19sp" />
 
             <Button
@@ -73,7 +73,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:accessibilityLiveRegion="polite"
-                android:textColor="#FFE1A9"
+                android:textColor="#064A76"
                 android:textSize="14sp"
                 android:visibility="gone" />
         </LinearLayout>
@@ -93,7 +93,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/grant_title"
-                android:textColor="#F3F6FF"
+                android:textColor="#062C49"
                 android:textSize="16sp" />
 
             <TextView
@@ -101,7 +101,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
                 android:text="@string/grant_instructions"
-                android:textColor="#D3DBEE"
+                android:textColor="#204964"
                 android:textSize="14sp" />
 
             <TextView
@@ -111,7 +111,7 @@
                 android:breakStrategy="simple"
                 android:fontFamily="monospace"
                 android:text="@string/grant_command"
-                android:textColor="#B2F5E5"
+                android:textColor="#00517F"
                 android:textIsSelectable="true"
                 android:textSize="13sp" />
         </LinearLayout>
