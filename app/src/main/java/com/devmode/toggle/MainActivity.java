@@ -22,11 +22,11 @@ import android.os.Looper;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -160,13 +160,29 @@ public final class MainActivity extends Activity {
                 if (reset) photos.reset();
                 Bitmap image = source == null ? photos.load() : photos.replace(source);
                 runOnUiThread(() -> {
-                    if (!isDestroyed()) ((ImageView) findViewById(R.id.photo)).setImageBitmap(image);
+                    if (isDestroyed()) return;
+                    GlassLayout screen = findViewById(R.id.screen);
+                    screen.setPhoto(image);
+                    setPhotoContrast(screen, image != null);
                 });
             } catch (IOException | RuntimeException failure) {
                 runOnUiThread(() -> Toast.makeText(getApplicationContext(),
                         R.string.photo_error, Toast.LENGTH_SHORT).show());
             }
         });
+    }
+
+    private void setPhotoContrast(View view, boolean enabled) {
+        if (view instanceof TextView) {
+            TextView text = (TextView) view;
+            float dp = getResources().getDisplayMetrics().density;
+            text.setShadowLayer(enabled ? 1.5f * dp : 0, 0, 0, 0xFFFFFFFF);
+        } else if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                setPhotoContrast(group.getChildAt(i), enabled);
+            }
+        }
     }
 
     private static GradientDrawable firstLayer(View view) {
@@ -257,14 +273,12 @@ public final class MainActivity extends Activity {
         gradient.setColors(new int[]{mix(0xFFF2F4F7, 0xFFF0FAFF, t),
                 mix(0xFFECEEF2, 0xFFE0F2FE, t), mix(0xFFDFE4EB, 0xFFBAE3FC, t)});
         title.setTextColor(mix(0xFF1F2937, 0xFF0C2D48, t));
-        card.setColors(new int[]{mix(0xE6FFFFFF, 0xF2075985, t),
-                mix(0xB3FFFFFF, 0xDE075985, t)});
-        cardTitle.setTextColor(mix(0xFF1F2937, 0xFFFFFFFF, t));
-        subtitle.setTextColor(mix(0xFF4B5563, 0xFFE0F2FE, t));
-        button.setColor(mix(0xE6DDE1E7, 0x99FFFFFF, t));
-        button.setStroke(Math.round(getResources().getDisplayMetrics().density),
-                mix(0xAAFFFFFF, 0xFF075985, t));
-        openSettings.setTextColor(mix(0xFF525B6B, 0xFF075985, t));
+        card.setColors(new int[]{mix(0x52FFFFFF, 0x590EA5E9, t),
+                mix(0x33FFFFFF, 0x3838BDF8, t)});
+        cardTitle.setTextColor(mix(0xFF111827, 0xFF062C49, t));
+        subtitle.setTextColor(mix(0xFF303B4B, 0xFF093755, t));
+        button.setColor(mix(0x40DDE1E7, 0x4D38BDF8, t));
+        openSettings.setTextColor(mix(0xFF374151, 0xFF003A5C, t));
     }
 
     private void toggleMode() {

@@ -1,0 +1,4 @@
+<resources>
+    <dimen name="panel_radius">28dp</dimen>
+    <dimen name="button_radius">17dp</dimen>
+</resources>
