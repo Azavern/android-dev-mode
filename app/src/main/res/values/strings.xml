@@ -13,4 +13,12 @@
     <string name="write_unverified">Perubahan belum terkonfirmasi. Android mungkin membatasi pembacaan setelan ini.</string>
     <string name="read_unavailable">Status Developer Mode tidak dapat dibaca di perangkat ini.</string>
     <string name="settings_unavailable">Halaman Developer Options tidak dapat dibuka di perangkat ini.</string>
+    <string name="active">Opsi pengembang aktif</string>
+    <string name="inactive">Opsi pengembang nonaktif</string>
+    <string name="missing_permission">Izin belum diberikan</string>
+    <string name="off_hint">Nyalakan Developer Mode dulu</string>
+    <string name="background_menu">Latar belakang</string>
+    <string name="select_photo">Pilih gambar dari galeri</string>
+    <string name="reset_photo">Kembali ke gradien bawaan</string>
+    <string name="photo_error">Gagal mengubah latar belakang.</string>
 </resources>

@@ -1,61 +1,116 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/screen"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/window_gradient"
-    android:fillViewport="true">
+    android:background="@drawable/window_gradient">
 
-    <LinearLayout
+    <ImageView
+        android:id="@+id/photo"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="vertical"
-        android:paddingStart="24dp"
-        android:paddingTop="32dp"
-        android:paddingEnd="24dp"
-        android:paddingBottom="32dp">
+        android:layout_height="match_parent"
+        android:alpha="0.36"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="22dp"
-            android:fontFamily="sans-serif-medium"
-            android:letterSpacing="-0.035"
-            android:text="@string/app_name"
-            android:textColor="#062C49"
-            android:textSize="36sp" />
+    <ScrollView
+        android:id="@+id/content_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/glass_panel"
+            android:gravity="center_vertical"
             android:orientation="vertical"
             android:padding="16dp">
 
-            <Button
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="20dp">
+
+                <TextView
+                    android:id="@+id/title"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="-0.035"
+                    android:text="@string/app_name"
+                    android:textSize="32sp" />
+
+                <ImageButton
+                    android:id="@+id/background_menu"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/background_menu"
+                    android:src="@drawable/ic_photo" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/mode_toggle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/toggle_button"
-                android:drawablePadding="10dp"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="start|center_vertical"
-                android:minHeight="100dp"
-                android:paddingStart="16dp"
-                android:paddingTop="14dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="14dp"
-                android:stateListAnimator="@null"
-                android:textAllCaps="false"
-                android:textColor="#082F49"
-                android:textSize="19sp" />
+                android:contentDescription="@string/developer_mode"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="126dp"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:importantForAccessibility="noHideDescendants"
+                    android:orientation="vertical"
+                    android:paddingEnd="8dp">
+
+                    <TextView
+                        android:id="@+id/card_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/developer_mode"
+                        android:textSize="19sp" />
+
+                    <!-- Reserve the longer status even when larger fonts wrap it. -->
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/inactive"
+                            android:textSize="14sp"
+                            android:visibility="invisible" />
+
+                        <TextView
+                            android:id="@+id/subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textSize="14sp" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <com.devmode.toggle.ModeIndicator
+                    android:id="@+id/indicator"
+                    android:layout_width="114dp"
+                    android:layout_height="54dp"
+                    android:importantForAccessibility="no" />
+            </LinearLayout>
 
             <Button
                 android:id="@+id/open_settings"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="15dp"
                 android:background="@drawable/settings_button"
                 android:enabled="false"
                 android:fontFamily="sans-serif-medium"
@@ -64,8 +119,17 @@
                 android:stateListAnimator="@null"
                 android:text="@string/open_settings"
                 android:textAllCaps="false"
-                android:textColor="@color/settings_button_text"
-                android:textSize="16sp" />
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:gravity="center"
+                android:text="@string/off_hint"
+                android:textColor="#374151"
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/feedback"
@@ -73,47 +137,47 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:accessibilityLiveRegion="polite"
-                android:textColor="#064A76"
+                android:textColor="#0C2D48"
                 android:textSize="14sp"
                 android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/grant_notice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/glass_panel"
+                android:orientation="vertical"
+                android:padding="18dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/grant_title"
+                    android:textColor="#062C49"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:text="@string/grant_instructions"
+                    android:textColor="#204964"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
+                    android:breakStrategy="simple"
+                    android:fontFamily="monospace"
+                    android:text="@string/grant_command"
+                    android:textColor="#00517F"
+                    android:textIsSelectable="true"
+                    android:textSize="13sp" />
+            </LinearLayout>
         </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/grant_notice"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/glass_panel"
-            android:orientation="vertical"
-            android:padding="18dp"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/grant_title"
-                android:textColor="#062C49"
-                android:textSize="16sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="@string/grant_instructions"
-                android:textColor="#204964"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:breakStrategy="simple"
-                android:fontFamily="monospace"
-                android:text="@string/grant_command"
-                android:textColor="#00517F"
-                android:textIsSelectable="true"
-                android:textSize="13sp" />
-        </LinearLayout>
-    </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</FrameLayout>

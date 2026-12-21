@@ -1,27 +1,37 @@
 package com.devmode.toggle;
 
+import static com.devmode.toggle.ColorUtils.mix;
+
 import android.Manifest;
+import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.ContentObserver;
+import android.graphics.Bitmap;
 import android.graphics.Insets;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.MediaStore;
 import android.provider.Settings;
-import android.text.Spannable;
-import android.text.SpannableString;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.IOException;
 
 public final class MainActivity extends Activity {
     private static final String DEVELOPER_MODE = Settings.Global.DEVELOPMENT_SETTINGS_ENABLED;
@@ -29,7 +39,15 @@ public final class MainActivity extends Activity {
     private static final int ON = 1;
     private static final int UNKNOWN = -1;
 
-    private Button modeToggle;
+    private static final int PICK_PHOTO = 10;
+    private BackgroundPhoto photos;
+    private View modeToggle;
+    private ModeIndicator indicator;
+    private TextView title, cardTitle, subtitle, hint;
+    private GradientDrawable gradient, card, button;
+    private ValueAnimator transition;
+    private int displayed = UNKNOWN;
+    private float progress;
     private Button openSettings;
     private View grantNotice;
     private TextView feedback;
@@ -50,20 +68,31 @@ public final class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        if (Build.VERSION.SDK_INT >= 35) {
-            findViewById(R.id.screen).setOnApplyWindowInsetsListener((view, insets) -> {
-                Insets safe = insets.getInsets(
-                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
-                return insets;
-            });
-        }
+        configureWindow();
+        photos = new BackgroundPhoto(this);
+        updatePhoto(null, false);
+        findViewById(R.id.background_menu).setOnClickListener(view ->
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.background_menu)
+                        .setItems(new String[]{getString(R.string.select_photo),
+                                getString(R.string.reset_photo)}, (dialog, index) -> {
+                            if (index == 0) pickPhoto();
+                            else updatePhoto(null, true);
+                        }).show());
 
+        title = findViewById(R.id.title);
+        cardTitle = findViewById(R.id.card_title);
+        subtitle = findViewById(R.id.subtitle);
+        indicator = findViewById(R.id.indicator);
+        hint = findViewById(R.id.hint);
         modeToggle = findViewById(R.id.mode_toggle);
         openSettings = findViewById(R.id.open_settings);
         grantNotice = findViewById(R.id.grant_notice);
         feedback = findViewById(R.id.feedback);
 
+        gradient = firstLayer(findViewById(R.id.screen));
+        card = firstLayer(modeToggle);
+        button = firstLayer(openSettings);
         modeToggle.setAccessibilityDelegate(new View.AccessibilityDelegate() {
             @Override
             public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
@@ -75,6 +104,74 @@ public final class MainActivity extends Activity {
         });
         modeToggle.setOnClickListener(view -> toggleMode());
         openSettings.setOnClickListener(view -> openDeveloperOptions());
+    }
+
+    private void configureWindow() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            int darkIcons = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            getWindow().getInsetsController().setSystemBarsAppearance(darkIcons, darkIcons);
+        } else {
+            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            else getWindow().setNavigationBarColor(0x99000000);
+            getWindow().getDecorView().setSystemUiVisibility(flags);
+        }
+        findViewById(R.id.content_scroll).setOnApplyWindowInsetsListener((view, insets) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Insets safe = insets.getInsets(
+                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            } else {
+                view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            }
+            return insets;
+        });
+    }
+
+    private void pickPhoto() {
+        try {
+            startActivityForResult(new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*"),
+                    PICK_PHOTO);
+        } catch (ActivityNotFoundException ignored) {
+            try {
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PICK_PHOTO);
+            } catch (ActivityNotFoundException unavailable) {
+                Toast.makeText(this, R.string.photo_error, Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == PICK_PHOTO && result == RESULT_OK && data != null && data.getData() != null) {
+            updatePhoto(data.getData(), false);
+        }
+    }
+
+    private void updatePhoto(Uri source, boolean reset) {
+        BackgroundPhoto.IO.execute(() -> {
+            try {
+                if (reset) photos.reset();
+                Bitmap image = source == null ? photos.load() : photos.replace(source);
+                runOnUiThread(() -> {
+                    if (!isDestroyed()) ((ImageView) findViewById(R.id.photo)).setImageBitmap(image);
+                });
+            } catch (IOException | RuntimeException failure) {
+                runOnUiThread(() -> Toast.makeText(getApplicationContext(),
+                        R.string.photo_error, Toast.LENGTH_SHORT).show());
+            }
+        });
+    }
+
+    private static GradientDrawable firstLayer(View view) {
+        LayerDrawable layers = (LayerDrawable) view.getBackground().mutate();
+        return (GradientDrawable) layers.getDrawable(0);
     }
 
     @Override
@@ -121,29 +218,53 @@ public final class MainActivity extends Activity {
     private int refresh() {
         int mode = readMode();
         boolean enabled = mode == ON;
-        int stateLabel;
-        if (enabled) {
-            stateLabel = R.string.mode_on;
-        } else if (mode == OFF) {
-            stateLabel = R.string.mode_off;
-        } else {
-            stateLabel = R.string.mode_unknown;
-        }
-        String title = getString(R.string.developer_mode);
-        SpannableString label = new SpannableString(title + "\n" + getString(stateLabel));
-        int stateStart = title.length() + 1;
-        label.setSpan(new RelativeSizeSpan(1.25f), stateStart, label.length(),
-                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        label.setSpan(new ForegroundColorSpan(enabled ? 0xFF004A78 : 0xFF365870),
-                stateStart, label.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        modeToggle.setText(label);
+        boolean granted = canWriteSettings();
+        subtitle.setText(!granted ? R.string.missing_permission : mode == UNKNOWN
+                ? R.string.mode_unknown : enabled ? R.string.active : R.string.inactive);
         modeToggle.setActivated(enabled);
-        int indicator = enabled ? R.drawable.ic_switch_on : R.drawable.ic_switch_off;
-        modeToggle.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                0, 0, mode == UNKNOWN ? 0 : indicator, 0);
+        modeToggle.setEnabled(granted);
+        indicator.setAlpha(granted ? 1f : .5f);
+        indicator.setVisibility(mode == UNKNOWN ? View.INVISIBLE : View.VISIBLE);
         openSettings.setEnabled(enabled);
-        grantNotice.setVisibility(canWriteSettings() ? View.GONE : View.VISIBLE);
+        grantNotice.setVisibility(granted ? View.GONE : View.VISIBLE);
+        hint.setVisibility(mode == OFF ? View.VISIBLE : View.INVISIBLE);
+        if (mode != displayed || mode == UNKNOWN) {
+            animateMode(enabled ? 1f : 0f, displayed != UNKNOWN && mode != UNKNOWN);
+            displayed = mode;
+        }
         return mode;
+    }
+
+    private void animateMode(float target, boolean animate) {
+        if (transition != null) transition.cancel();
+        boolean animationsEnabled = Build.VERSION.SDK_INT >= 26
+                ? ValueAnimator.areAnimatorsEnabled()
+                : Settings.Global.getFloat(getContentResolver(),
+                        Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0;
+        if (!animate || !animationsEnabled) {
+            applyProgress(target);
+            return;
+        }
+        transition = ValueAnimator.ofFloat(progress, target);
+        transition.setDuration(200);
+        transition.addUpdateListener(animator -> applyProgress((float) animator.getAnimatedValue()));
+        transition.start();
+    }
+
+    private void applyProgress(float t) {
+        progress = t;
+        indicator.setProgress(t);
+        gradient.setColors(new int[]{mix(0xFFF2F4F7, 0xFFF0FAFF, t),
+                mix(0xFFECEEF2, 0xFFE0F2FE, t), mix(0xFFDFE4EB, 0xFFBAE3FC, t)});
+        title.setTextColor(mix(0xFF1F2937, 0xFF0C2D48, t));
+        card.setColors(new int[]{mix(0xE6FFFFFF, 0xF2075985, t),
+                mix(0xB3FFFFFF, 0xDE075985, t)});
+        cardTitle.setTextColor(mix(0xFF1F2937, 0xFFFFFFFF, t));
+        subtitle.setTextColor(mix(0xFF4B5563, 0xFFE0F2FE, t));
+        button.setColor(mix(0xE6DDE1E7, 0x99FFFFFF, t));
+        button.setStroke(Math.round(getResources().getDisplayMetrics().density),
+                mix(0xAAFFFFFF, 0xFF075985, t));
+        openSettings.setTextColor(mix(0xFF525B6B, 0xFF075985, t));
     }
 
     private void toggleMode() {
@@ -166,12 +287,9 @@ public final class MainActivity extends Activity {
             accepted = false;
         }
 
-        int actual = refresh();
         if (!accepted) {
-            if (canWriteSettings()) {
-                showFeedback(R.string.write_rejected);
-            }
-        } else if (actual != requested) {
+            showFeedback(R.string.write_rejected);
+        } else if (refresh() != requested) {
             showFeedback(R.string.write_unverified);
         }
     }
